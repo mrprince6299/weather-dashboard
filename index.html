@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Atmos — Live weather dashboard powered by Open-Meteo with current conditions, 5-day forecast, unit switching, and recent searches." />
+  <title>Atmos — Weather Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%230B1220'/%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%2338BDF8' stroke-width='1.8'/%3E%3Cpath d='M7 16.5H16.5A2.5 2.5 0 0 0 16.5 11.5H15.8A4 4 0 0 0 8.2 12.2' stroke='%23F1F5F9' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-wrap">
+        <a href="#main-content" class="brand" aria-label="Atmos Weather Dashboard home">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect width="24" height="24" rx="6" fill="#162238" stroke="#38BDF8" stroke-opacity="0.4" />
+            <circle cx="9.5" cy="9.5" r="3" stroke="#38BDF8" stroke-width="1.75" />
+            <path d="M7 16.5H16A2.5 2.5 0 0 0 16 11.5H15.3A3.8 3.8 0 0 0 8.2 12.2" stroke="#F1F5F9" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+          <div>
+            <span class="brand-name">Atmos</span>
+            <p class="brand-subtitle">Live Atmospheric Conditions</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="header-controls">
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" id="unit-c-btn" class="unit-btn is-active" data-unit="C" aria-pressed="true">°C</button>
+          <button type="button" id="unit-f-btn" class="unit-btn" data-unit="F" aria-pressed="false">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="dashboard-main">
+      <section class="search-section" aria-label="City search">
+        <form id="search-form" class="search-form" novalidate>
+          <label for="city-input" class="sr-only">Search city name</label>
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                id="city-input"
+                name="city"
+                type="search"
+                class="search-input"
+                placeholder="Search any city (e.g., Tokyo, London, Mumbai)..."
+                autocomplete="off"
+                maxlength="100"
+                aria-describedby="search-feedback"
+              />
+            </div>
+            <button type="submit" id="search-btn" class="btn btn-primary">
+              <span id="search-btn-label">Search</span>
+            </button>
+          </div>
+          <p id="search-feedback" class="search-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <div id="recent-searches-wrap" class="recent-wrap" hidden>
+          <span class="recent-label">Recent:</span>
+          <ul id="recent-searches-list" class="recent-list" aria-label="Recent city searches"></ul>
+        </div>
+
+        <div id="disambiguation-bar" class="disambiguation-bar" hidden>
+          <span class="disambiguation-label">Other matches:</span>
+          <div id="disambiguation-list" class="disambiguation-list" role="group" aria-label="Matching cities"></div>
+        </div>
+      </section>
+
+      <section id="error-banner" class="error-banner" role="alert" hidden>
+        <div class="error-content">
+          <svg class="error-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <p id="error-message" class="error-message"></p>
+        </div>
+        <button type="button" id="retry-btn" class="btn btn-retry" hidden>Retry</button>
+      </section>
+
+      <section id="loading-skeleton" class="loading-skeleton" aria-label="Loading weather data" hidden>
+        <div class="skeleton-hero card-surface">
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-60 h-lg"></div>
+          <div class="skeleton-line w-30"></div>
+        </div>
+        <div class="skeleton-grid">
+          <div class="skeleton-card card-surface"><div class="skeleton-line w-50"></div><div class="skeleton-line w-70 h-md"></div></div>
+          <div class="skeleton-card card-surface"><div class="skeleton-line w-50"></div><div class="skeleton-line w-70 h-md"></div></div>
+          <div class="skeleton-card card-surface"><div class="skeleton-line w-50"></div><div class="skeleton-line w-70 h-md"></div></div>
+          <div class="skeleton-card card-surface"><div class="skeleton-line w-50"></div><div class="skeleton-line w-70 h-md"></div></div>
+        </div>
+      </section>
+
+      <div id="weather-dashboard" class="weather-dashboard" hidden>
+        <section id="current-weather-section" class="current-section card-surface" aria-labelledby="city-heading">
+          <div class="current-main">
+            <div class="location-meta">
+              <h1 id="city-heading" class="city-heading"></h1>
+              <p id="location-subtitle" class="location-subtitle"></p>
+            </div>
+            <div class="current-temp-row">
+              <div id="current-icon" class="current-icon"></div>
+              <div class="temp-stack">
+                <p id="current-temp" class="current-temp"></p>
+                <p id="current-condition" class="current-condition"></p>
+              </div>
+            </div>
+          </div>
+          <div class="current-highlights">
+            <div class="highlight-item">
+              <span class="highlight-label">Feels like</span>
+              <span id="feels-like" class="highlight-value"></span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-label">High / Low</span>
+              <span id="temp-range" class="highlight-value"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="details-section" aria-labelledby="details-heading">
+          <h2 id="details-heading" class="section-title">Atmospheric details</h2>
+          <div id="weather-details-grid" class="details-grid"></div>
+        </section>
+
+        <section class="forecast-section" aria-labelledby="forecast-heading">
+          <h2 id="forecast-heading" class="section-title">5-day forecast</h2>
+          <div id="forecast-grid" class="forecast-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>Weather data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Temperatures update locally without extra API calls.</p>
+    </footer>
+  </div>
+
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
