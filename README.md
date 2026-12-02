@@ -54,4 +54,4 @@ The application is verified with `node --check script.js` and an automated Playw
 ## Live Demo
 
 - GitHub: `https://github.com/mrprince6299/weather-dashboard`
-- Live Website: `https://weather-dashboard.vercel.app` *(updated after Vercel deployment)*
+- Live Website: `https://weather-dashboard-indol-tau.vercel.app`
